@@ -1,0 +1,63 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "deepseek": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "DeepSeek Web",
+      "options": {
+        "baseURL": "http://localhost:3000/v1",
+        "apiKey": "<BRIDGE_TOKEN trong .env>"
+      },
+      "models": {
+        "deepseek-chat": {
+          "name": "DeepSeek Chat",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        },
+        "deepseek-reasoner": {
+          "name": "DeepSeek Reasoner",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "agent": {
+    "deepseek": {
+      "model": "deepseek/deepseek-chat",
+      "mode": "subagent",
+      "description": "DeepSeek-powered agent qua web bridge",
+      "systemPrompt": "You are a helpful assistant powered by DeepSeek.",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "shell": true,
+        "webfetch": true,
+        "websearch": true
+      }
+    },
+    "deepseek-reasoner": {
+      "model": "deepseek/deepseek-reasoner",
+      "mode": "subagent",
+      "description": "DeepSeek Reasoner agent — suy luận sâu",
+      "systemPrompt": "You are a deep reasoning assistant. Think step by step before answering.",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "shell": true,
+        "webfetch": true,
+        "websearch": true
+      }
+    }
+  }
+}

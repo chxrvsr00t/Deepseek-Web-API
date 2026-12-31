@@ -1,0 +1,95 @@
+{
+  "name": "DeepSeek Bridge → OpenCode",
+  "namespace": "deepseek-bridge",
+  "queue": "active",
+  "draft": {
+    "modules": [
+      {
+        "id": 1,
+        "name": "Webhook",
+        "type": "webhook",
+        "parameters": {
+          "hook": "custom",
+          "hint": "Paste this URL into Make.com HTTP → Webhook module"
+        },
+        "mapper": {},
+        "filters": []
+      },
+      {
+        "id": 2,
+        "name": "HTTP - DeepSeek Bridge",
+        "type": "http",
+        "parameters": {
+          "method": "POST",
+          "url": "http://localhost:3000/webhook/make",
+          "headers": {
+            "Authorization": "Bearer <BRIDGE_TOKEN trong .env>",
+            "Content-Type": "application/json"
+          },
+          "body": "JSON",
+          "parseResponse": true
+        },
+        "mapper": {
+          "prompt": "{{1.prompt}}",
+          "system_prompt": "{{1.system_prompt}}",
+          "model": "{{1.model}}",
+          "max_tokens": "{{1.max_tokens}}"
+        },
+        "filters": [],
+        "source": [1]
+      },
+      {
+        "id": 3,
+        "name": "Router - Check Success",
+        "type": "router",
+        "parameters": {
+          "rules": [
+            {
+              "condition": "{{2.success}} = true",
+              "label": "Success"
+            },
+            {
+              "condition": "{{2.success}} = false",
+              "label": "Error"
+            }
+          ]
+        },
+        "source": [2],
+        "filters": []
+      },
+      {
+        "id": 4,
+        "name": "Set Variable - Result",
+        "type": "tools",
+        "parameters": {
+          "variables": {
+            "result": "{{2.result}}",
+            "usage": "{{2.usage}}",
+            "model": "{{2.model}}"
+          }
+        },
+        "source": [3],
+        "filters": []
+      },
+      {
+        "id": 5,
+        "name": "Error Handler",
+        "type": "tools",
+        "parameters": {
+          "variables": {
+            "error": "{{2.error}}",
+            "status": "{{2.status}}"
+          }
+        },
+        "source": [3],
+        "filters": []
+      }
+    ],
+    "connections": [
+      { "from": 1, "to": 2 },
+      { "from": 2, "to": 3 },
+      { "from": 3, "to": 4, "label": "Success" },
+      { "from": 3, "to": 5, "label": "Error" }
+    ]
+  }
+}
